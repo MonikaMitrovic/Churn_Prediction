@@ -9,3 +9,6 @@ PROCESSED_DATA_DIR = DATA_DIR / "03_processed"
 RAW_DATA_FILE = RAW_DATA_DIR / "WA_Fn-UseC_-Telco-Customer-Churn.csv"
 TRAIN_FILE = PROCESSED_DATA_DIR / "eda_df.csv"
 TEST_FILE = PROCESSED_DATA_DIR / "test_df.csv"
+
+MODELS_DIR = PROJECT_ROOT / "models"
+MODEL_FILE = MODELS_DIR / "churn_logreg.joblib"
