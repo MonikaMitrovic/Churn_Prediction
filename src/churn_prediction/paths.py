@@ -12,3 +12,7 @@ TEST_FILE = PROCESSED_DATA_DIR / "test_df.csv"
 
 MODELS_DIR = PROJECT_ROOT / "models"
 MODEL_FILE = MODELS_DIR / "churn_logreg.joblib"
+
+NEW_CUSTOMERS_FILE = RAW_DATA_DIR / "new_customers.csv"
+PREDICTIONS_DIR = DATA_DIR / "04_predictions"
+PREDICTIONS_FILE = PREDICTIONS_DIR / "predictions.csv"

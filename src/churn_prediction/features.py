@@ -5,6 +5,7 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 from churn_prediction.data import TARGET
 
+ID_COLUMN = "customerid"
 NUMERIC_COLUMNS = ["tenure", "monthlycharges", "totalcharges"]
 CATEGORICAL_COLUMNS = [
     "gender",
@@ -26,9 +27,14 @@ CATEGORICAL_COLUMNS = [
 ]
 
 
+def select_features(df: pd.DataFrame) -> pd.DataFrame:
+    """Kolone koje ulaze u model bez ID-a i cilja"""
+    return df[CATEGORICAL_COLUMNS + NUMERIC_COLUMNS]
+
+
 def split_features_target(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series]:
     """odvaja ulaz modela X od cilja (y); churn yes/no pretvara u 1/0"""
-    X = df[CATEGORICAL_COLUMNS + NUMERIC_COLUMNS]
+    X = select_features(df)
     y = df[TARGET].map({"No": 0, "Yes": 1})
     return X, y
 
