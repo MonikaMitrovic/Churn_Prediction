@@ -26,23 +26,29 @@ These are associations, not proven causes, so any retention action should be tes
 
 ---
 
-## Model Choice and Motivation
+## Models
 
-Support Vector Classification (SVC) was selected as the main model for this project. Although other models such as Logistic Regression, XGBoost, or other tree-based methods may be more commonly used or better suited for this type of problem, the choice of SVC was intentional.
+The project has two modeling notebooks with different goals.
 
-The goal was to practice and demonstrate a structured approach to working with this model, including preprocessing, feature engineering, hyperparameter tuning, probability calibration, and threshold optimization. The project focuses on extracting the maximum possible performance from SVC through careful analysis rather than relying on more complex models.
+**`junior_modeling.ipynb`: model selection for production.** Seven models (Logistic Regression, Random Forest, SVC, XGBoost, LightGBM, CatBoost and Stacking) are compared against a baseline, using the same preprocessing pipeline and 5-fold cross-validation. The four best models (Stacking, CatBoost, Logistic Regression and XGBoost) are practically tied (ROC-AUC 0.844–0.849, while scores vary by about 0.014 between folds), so the simplest one is chosen: **Logistic Regression** with `class_weight="balanced"`. It trains in a fraction of a second, its coefficients are easy to explain, and it is less prone to overfitting. This is the model implemented in the `churn_prediction` package and the scripts.
+
+**`churn_prediction_svc.ipynb`: an in-depth study of SVC.** SVC was chosen deliberately, to practice a complete, structured workflow on one model: preprocessing and feature engineering, hyperparameter tuning with cross-validation, probability calibration, and threshold optimization with a focus on recall and the F2-score.
 
 ---
 
-## Modeling Strategy
+## Results
 
-The modeling workflow includes:
-- Feature engineering and preprocessing using pipelines and transformers
-- Hyperparameter tuning with cross-validation
-- Probability calibration to improve reliability of predicted probabilities
-- Threshold optimization with a focus on recall and F2-score
+The final model (Logistic Regression, threshold 0.5) on the held-out test set, 1,409 customers that were not used for any decision:
 
-Special attention is given to reducing false negatives, as missing a churn customer has a higher business cost than incorrectly flagging a non-churn customer.
+| Metric | Test |
+|---|---|
+| ROC-AUC | 0.842 |
+| Recall | 0.783 |
+| Precision | 0.504 |
+| F1 | 0.614 |
+| Accuracy | 0.738 |
+
+The model catches 78% of the customers who leave (293 of 374). About one in two flagged customers actually churns, compared with roughly one in four when picking customers at random.
 
 ---
 
@@ -51,15 +57,64 @@ Special attention is given to reducing false negatives, as missing a churn custo
 From a business point of view, the priority is customer retention. The model is designed to identify as many churn customers as possible, even if this leads to some false positives. Offering a retention incentive to a customer who would not churn is generally less costly than losing a customer who would.
 
 Instead of using only a binary prediction, a more practical approach is to use churn probabilities as the final output. Customers can then be grouped based on their predicted risk, for example:
-- **Low risk (0.1 – 0.3):** unlikely to churn, no action needed
+- **Low risk (< 0.3):** unlikely to churn, no action needed
 - **Medium risk (0.3 – 0.6):** customer contact and satisfaction assessment
 - **High risk (> 0.6):** proactive retention actions such as better offers or service upgrades
 
 This probability-based strategy allows for more flexible and cost-effective decision-making.
 
+**A note on the scores.** The model is trained with `class_weight="balanced"`, so it pays more attention to the customers who leave, but this also pushes its scores up: on the test set the average score is 0.42, while only 26.5% of the customers churn. The scores **rank** customers well, but they are not real probabilities. On the test set:
+
+| Risk group | Customers | Actually churned |
+|---|---|---|
+| Low (< 0.3) | 601 | 4.5% |
+| Medium (0.3 – 0.6) | 319 | 26% |
+| High (> 0.6) | 489 | 54% |
+
+If real probabilities are needed (for example, to compute the expected cost of losing a customer), the model has to be calibrated first, as shown in `churn_prediction_svc.ipynb`.
+
 ---
 
 ## Project Structure
 
-- `churn_eda.ipynb` – Exploratory data analysis (statistical tests, tenure and service analysis, variable interactions, key findings and recommendations)
-- `churn_prediction_svc.ipynb` – Model training, calibration, evaluation, and final results
+```
+├── config/model.toml           # model hyperparameters and decision threshold
+├── data/
+│   ├── 01_raw/                 # original dataset and new customers to score
+│   ├── 03_processed/           # cleaned EDA (80%) and test (20%) sets
+│   └── 04_predictions/         # generated predictions (not in git)
+├── models/                     # trained model (not in git)
+├── notebooks/                  # EDA and modeling experiments
+├── scripts/                    # entry points: prepare_data, train, evaluate, predict
+├── src/churn_prediction/       # reusable package code
+│   ├── paths.py                # project paths
+│   ├── config.py               # loads config/model.toml
+│   ├── data.py                 # cleaning and EDA/test split
+│   ├── features.py             # feature columns and preprocessing
+│   ├── train.py                # model definition and training
+│   ├── evaluate.py             # metrics
+│   └── predict.py              # scoring new customers
+├── tests/                      # pytest tests
+├── pyproject.toml, uv.lock     # dependencies, managed with uv
+└── utils.py                    # legacy helpers used by churn_prediction_svc.ipynb
+```
+
+---
+
+## How to Run
+
+Requires [uv](https://docs.astral.sh/uv/).
+
+```bash
+uv sync                                 # create .venv and install dependencies
+uv run python scripts/prepare_data.py   # raw CSV -> data/03_processed/
+uv run python scripts/train.py          # train the model -> models/churn_logreg.joblib
+uv run python scripts/evaluate.py       # metrics on the test set
+uv run python scripts/predict.py        # score new customers -> data/04_predictions/
+uv run pytest                           # run the tests
+uv run jupyter lab                      # open the notebooks
+```
+
+Hyperparameters and the decision threshold are set in `config/model.toml`. To run an experiment, change them there and re-run the scripts; no code changes are needed.
+
+`data/01_raw/new_customers.csv` simulates incoming customers: it contains the raw records of the test-set customers, without the `Churn` column. The output, `predictions.csv`, has one row per customer with `customerid`, `churn_probability` and `churn_flag`. `churn_probability` can be used for the risk groups described in Business Perspective (see the note there: it ranks customers well, but it is not a calibrated probability).

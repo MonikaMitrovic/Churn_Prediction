@@ -1,0 +1,6 @@
+__pycache__/
+.ipynb_checkpoints/
+venv/
+catboost_info/
+models/
+data/04_predictions/

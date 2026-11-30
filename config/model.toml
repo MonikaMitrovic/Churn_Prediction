@@ -1,0 +1,8 @@
+# Settings for the final model (the winner in notebooks/junior_modeling.ipynb)
+
+[model]
+class_weight = "balanced"
+max_iter = 1000
+
+[prediction]
+threshold = 0.5
