@@ -6,7 +6,7 @@ from churn_prediction.features import select_features, ID_COLUMN
 
 
 def predict(model: Pipeline, raw: pd.DataFrame, threshold: float) -> pd.DataFrame:
-    """Sirovi podaci o kupcima -> verovatnoća odlaska i oznaka rizičnih"""
+    """Raw customer data -> churn probability and at-risk flag."""
     df = clean(raw)
     X = select_features(df)
     probabilities = model.predict_proba(X)[:, 1]

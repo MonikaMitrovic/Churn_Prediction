@@ -1,4 +1,4 @@
-"""Predvidja odlazak novih kupaca: data/01_raw/new_customers.csv -> data/04_predictions/."""
+"""Predict churn for new customers: data/01_raw/new_customers.csv -> data/04_predictions/."""
 
 import joblib
 import pandas as pd
@@ -17,10 +17,10 @@ def main() -> None:
     PREDICTIONS_FILE.parent.mkdir(parents=True, exist_ok=True)
     predictions.to_csv(PREDICTIONS_FILE, index=False)
 
-    # Kolona sadrži samo 0 i 1, pa je zbir jednak broju jedinica, tj. broju označenih kupaca
+    # churn_flag holds only 0 and 1, so its sum is the number of flagged customers
     n_flagged = predictions["churn_flag"].sum()
     print(
-        f"Broj kupaca {len(predictions)}, {n_flagged} označeno kao rizično -> {PREDICTIONS_FILE}"
+        f"{len(predictions)} customers, {n_flagged} flagged as at risk -> {PREDICTIONS_FILE}"
     )
 
 

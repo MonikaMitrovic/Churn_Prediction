@@ -28,27 +28,27 @@ CATEGORICAL_COLUMNS = [
 
 
 def select_features(df: pd.DataFrame) -> pd.DataFrame:
-    """Kolone koje ulaze u model bez ID-a i cilja"""
+    """Select the model input columns (without the ID and the target)."""
     return df[CATEGORICAL_COLUMNS + NUMERIC_COLUMNS]
 
 
 def split_features_target(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series]:
-    """odvaja ulaz modela X od cilja (y); churn yes/no pretvara u 1/0"""
+    """Split into model input (X) and target (y); map churn Yes/No to 1/0."""
     X = select_features(df)
     y = df[TARGET].map({"No": 0, "Yes": 1})
     return X, y
 
 
 def build_preprocessor() -> ColumnTransformer:
-    """Skaliranje brojeva i one-hot kodiranje kategorija."""
-    priprema = ColumnTransformer(
+    """Scale the numeric columns and one-hot encode the categorical columns."""
+    preprocessor = ColumnTransformer(
         [
-            ("brojevi", StandardScaler(), NUMERIC_COLUMNS),
+            ("numeric", StandardScaler(), NUMERIC_COLUMNS),
             (
-                "kategorije",
+                "categorical",
                 OneHotEncoder(handle_unknown="ignore", sparse_output=False),
                 CATEGORICAL_COLUMNS,
             ),
         ]
     )
-    return priprema
+    return preprocessor

@@ -12,12 +12,12 @@ from sklearn.metrics import (
 def compute_metrics(
     y_true: pd.Series, probabilities: np.ndarray, threshold: float
 ) -> dict[str, float]:
-    """Metrike iz verovatnoća koje je dao model (funkcija oceni iz junior_modeling)."""
-    predikcije = (probabilities >= threshold).astype(int)
+    """Compute the metrics from the churn probabilities predicted by the model."""
+    predictions = (probabilities >= threshold).astype(int)
     return {
         "ROC-AUC": roc_auc_score(y_true, probabilities),
-        "recall": recall_score(y_true, predikcije),
-        "precision": precision_score(y_true, predikcije, zero_division=0),
-        "F1": f1_score(y_true, predikcije),
-        "accuracy": accuracy_score(y_true, predikcije),
+        "recall": recall_score(y_true, predictions),
+        "precision": precision_score(y_true, predictions, zero_division=0),
+        "F1": f1_score(y_true, predictions),
+        "accuracy": accuracy_score(y_true, predictions),
     }

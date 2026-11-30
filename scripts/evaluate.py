@@ -1,4 +1,4 @@
-"""Ocenjuje sačuvani model na test skupu: models/ + test_df.csv -> metrike."""
+"""Evaluate the saved model on the test set: models/ + test_df.csv -> metrics."""
 
 import joblib
 import pandas as pd

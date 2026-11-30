@@ -1,4 +1,4 @@
-"""Trenira finalni model: data/03_processed/eda_df.csv -> models/."""
+"""Train the final model: data/03_processed/eda_df.csv -> models/."""
 
 import joblib
 import pandas as pd
@@ -16,7 +16,7 @@ def main() -> None:
     MODEL_FILE.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump(model, MODEL_FILE)
 
-    print(f"model istreniran na {len(eda_df)} kupaca -> {MODEL_FILE}")
+    print(f"model trained on {len(eda_df)} customers -> {MODEL_FILE}")
 
 
 if __name__ == "__main__":

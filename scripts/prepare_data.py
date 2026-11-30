@@ -1,3 +1,5 @@
+"""Build the processed data: raw CSV -> data/03_processed/."""
+
 import pandas as pd
 
 from churn_prediction.data import clean, split

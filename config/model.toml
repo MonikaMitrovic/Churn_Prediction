@@ -1,4 +1,4 @@
-# Podešavanja finalnog modela (pobednik iz notebooks/junior_modeling.ipynb)
+# Settings for the final model (the winner in notebooks/junior_modeling.ipynb)
 
 [model]
 class_weight = "balanced"
