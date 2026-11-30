@@ -8,11 +8,9 @@ from sklearn.metrics import (
     roc_auc_score,
 )
 
-THRESHOLD = 0.5
-
 
 def compute_metrics(
-    y_true: pd.Series, probabilities: np.ndarray, threshold: float = THRESHOLD
+    y_true: pd.Series, probabilities: np.ndarray, threshold: float
 ) -> dict[str, float]:
     """Metrike iz verovatnoća koje je dao model (funkcija oceni iz junior_modeling)."""
     predikcije = (probabilities >= threshold).astype(int)

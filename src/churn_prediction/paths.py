@@ -16,3 +16,5 @@ MODEL_FILE = MODELS_DIR / "churn_logreg.joblib"
 NEW_CUSTOMERS_FILE = RAW_DATA_DIR / "new_customers.csv"
 PREDICTIONS_DIR = DATA_DIR / "04_predictions"
 PREDICTIONS_FILE = PREDICTIONS_DIR / "predictions.csv"
+
+CONFIG_FILE = PROJECT_ROOT / "config" / "model.toml"
